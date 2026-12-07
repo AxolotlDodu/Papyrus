@@ -16,13 +16,17 @@ public sealed class SourceImage : IDisposable
 
     private readonly Image<Rgb24> _pixels;
 
-    private SourceImage(string path, Image<Rgb24> pixels)
+    private SourceImage(string path, string displayName, Image<Rgb24> pixels)
     {
         Path = path;
+        DisplayName = displayName;
         _pixels = pixels;
     }
 
     public string Path { get; }
+
+    /// <summary>Label shown in the page list (file name, or "file.pdf · p. 3/12" for PDF pages).</summary>
+    public string DisplayName { get; }
     public int Width => _pixels.Width;
     public int Height => _pixels.Height;
 
@@ -38,13 +42,21 @@ public sealed class SourceImage : IDisposable
                 if (Math.Max(image.Width, image.Height) > maxLongSide)
                     x.Resize(new ResizeOptions { Size = new Size(maxLongSide, maxLongSide), Mode = ResizeMode.Max });
             });
-            return new SourceImage(path, image);
+            return new SourceImage(path, System.IO.Path.GetFileName(path), image);
         }
         catch
         {
             image.Dispose();
             throw;
         }
+    }
+
+    /// <summary>Wraps already-decoded pixels (e.g. a rendered PDF page). Takes ownership of <paramref name="pixels"/>.</summary>
+    public static SourceImage FromPixels(string path, string displayName, Image<Rgb24> pixels, int maxLongSide = DefaultMaxLongSide)
+    {
+        if (Math.Max(pixels.Width, pixels.Height) > maxLongSide)
+            pixels.Mutate(x => x.Resize(new ResizeOptions { Size = new Size(maxLongSide, maxLongSide), Mode = ResizeMode.Max }));
+        return new SourceImage(path, displayName, pixels);
     }
 
     /// <summary>Size after applying a rotation (90/270 swap width and height).</summary>

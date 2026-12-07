@@ -14,7 +14,7 @@ src/
 │  ├─ Compression/
 │  │   CompressionSettings, PageJob, EncodedPage, CompressionResult
 │  │   JpegPageEncoder, PageWork (per-page ladder + cache), SizeBudgetCompressor
-│  └─ Pdf/       PdfBuilder (PDFsharp 6)
+│  └─ Pdf/       PdfBuilder (PDFsharp 6), PdfRasterizer + PdfiumNative (PDF import)
 └─ Papyrus.App             Avalonia, MVVM
    ├─ Services/   SettingsStore (settings.json)
    ├─ ViewModels/ MainWindowViewModel, PageItemViewModel, PageFormatOption
@@ -32,6 +32,10 @@ src/
 5. **Unreachable target.** Only when every page is at 64 px and quality 5 and the PDF is still too big (absurdly small target) does the app report that it can't reach the target.
 
 The "Dans le PDF" pane and the "Document" tab show the exact JPEG bytes that are in the PDF, laid out with the same page geometry, so the preview matches what the reader will see.
+
+## Importing existing PDFs
+
+PDFs can be added like images (picker, drag and drop, folders). Each page is rendered at 200 DPI on white with PDFium (`Pdf/PdfRasterizer`, direct P/Invoke to the `bblanchon.PDFium.Win32` binaries, no SkiaSharp dependency) and becomes its own page item, so it can be moved, rotated or removed on its own and goes through the same compression as photos. Text from imported PDFs becomes part of the image (no longer selectable). Password-protected PDFs are refused with a message.
 
 ## UI
 
@@ -73,5 +77,6 @@ It publishes a self-contained win-x64 build to `publish\win-x64`, then compiles 
 ## Next steps
 
 - Drop files at a specific position in the list (currently appended at the end)
+- Lazy rendering of imported PDF pages to reduce memory on very long documents (all pages are kept decoded, ~12 MB per A4 page)
 - Option to render the saved PDF with PDFium (PDFtoImage) for a final check. Watch the SkiaSharp version against Avalonia's.
 - Per-page crop / deskew for phone photos of documents

@@ -37,7 +37,7 @@ public partial class PageItemViewModel : ViewModelBase, IDisposable
 
     public SourceImage Source { get; }
 
-    public string FileName => Path.GetFileName(Source.Path);
+    public string FileName => Source.DisplayName;
 
     public async Task RefreshPreviewsAsync()
     {

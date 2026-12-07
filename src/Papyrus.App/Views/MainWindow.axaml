@@ -68,7 +68,7 @@
                              Classes="muted" Width="22" VerticalAlignment="Center" />
                   <Image Grid.Column="1" Grid.RowSpan="3" Source="{Binding Thumbnail}"
                          Width="64" Height="64" Stretch="Uniform" />
-                  <TextBlock Grid.Column="2" Grid.Row="0" Text="{Binding FileName}"
+                  <TextBlock Grid.Column="2" Grid.Row="0" Text="{Binding FileName}" ToolTip.Tip="{Binding FileName}"
                              TextTrimming="CharacterEllipsis" Margin="8,0,0,0" />
                   <StackPanel Grid.Column="2" Grid.Row="1" Orientation="Horizontal" Margin="8,2,0,0" Spacing="4">
                     <TextBlock Text="⚠" Foreground="{StaticResource WarningBrush}"

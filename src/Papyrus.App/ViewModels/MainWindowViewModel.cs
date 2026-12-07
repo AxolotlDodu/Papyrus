@@ -5,6 +5,7 @@ using Papyrus.App.Services;
 using Papyrus.Core;
 using Papyrus.Core.Compression;
 using Papyrus.Core.Imaging;
+using Papyrus.Core.Pdf;
 
 namespace Papyrus.App.ViewModels;
 
@@ -34,7 +35,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     private double _zoom = 1;
 
     [ObservableProperty] private bool _isBusy;
-    [ObservableProperty] private string _statusText = "Glissez des images ici ou cliquez sur « Ajouter ».";
+    [ObservableProperty] private string _statusText = "Glissez des images ou des PDF ici, ou cliquez sur « Ajouter ».";
     [ObservableProperty] private string _resultText = "";
     [ObservableProperty] private bool _targetReached = true;
 
@@ -74,7 +75,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         var files = ExpandPaths(paths).ToList();
         if (files.Count == 0)
         {
-            StatusText = "Aucune image compatible trouvée.";
+            StatusText = "Aucune image ou PDF compatible trouvé.";
             return;
         }
 
@@ -84,11 +85,16 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
             StatusText = $"Chargement de {Path.GetFileName(file)}…";
             try
             {
-                var source = await Task.Run(() => SourceImage.LoadAsync(file, _loader));
-                var item = new PageItemViewModel(source);
-                await item.RefreshPreviewsAsync();
-                Pages.Add(item);
-                added++;
+                if (PdfRasterizer.IsPdf(file))
+                {
+                    added += await AddPdfPagesAsync(file);
+                }
+                else
+                {
+                    var source = await Task.Run(() => SourceImage.LoadAsync(file, _loader));
+                    await AddPageAsync(source);
+                    added++;
+                }
             }
             catch (Exception ex)
             {
@@ -102,6 +108,34 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
             ScheduleRecompute();
     }
 
+    /// <summary>Each page of the PDF becomes its own page item (movable, rotatable, removable individually).</summary>
+    private async Task<int> AddPdfPagesAsync(string file)
+    {
+        string name = Path.GetFileName(file);
+        using var pdf = await Task.Run(() => PdfRasterizer.Open(file));
+
+        int added = 0;
+        for (int i = 0; i < pdf.PageCount; i++)
+        {
+            StatusText = $"Import de {name} — page {i + 1}/{pdf.PageCount}…";
+            int index = i;
+            var source = await Task.Run(() => pdf.RenderPage(index));
+            await AddPageAsync(source);
+            added++;
+        }
+        return added;
+    }
+
+    private async Task AddPageAsync(SourceImage source)
+    {
+        var item = new PageItemViewModel(source);
+        await item.RefreshPreviewsAsync();
+        Pages.Add(item);
+        item.Number = Pages.Count;
+    }
+
+    private bool IsSupported(string path) => _loader.CanLoad(path) || PdfRasterizer.IsPdf(path);
+
     /// <summary>Files are kept in the given order; folders are scanned (sorted by name).</summary>
     private IEnumerable<string> ExpandPaths(IEnumerable<string> paths)
     {
@@ -110,11 +144,11 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
             if (Directory.Exists(path))
             {
                 foreach (var file in Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories)
-                             .Where(_loader.CanLoad)
+                             .Where(IsSupported)
                              .Order(StringComparer.OrdinalIgnoreCase))
                     yield return file;
             }
-            else if (File.Exists(path) && _loader.CanLoad(path))
+            else if (File.Exists(path) && IsSupported(path))
             {
                 yield return path;
             }
@@ -291,7 +325,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
             {
                 LastPdf = null;
                 ResultText = "";
-                StatusText = "Glissez des images ici ou cliquez sur « Ajouter ».";
+                StatusText = "Glissez des images ou des PDF ici, ou cliquez sur « Ajouter ».";
                 return;
             }
 

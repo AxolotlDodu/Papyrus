@@ -15,9 +15,9 @@ public partial class MainWindow : Window
     private const double AutoScrollStep = 14;
     private const double WheelZoomFactor = 1.15;
 
-    private static readonly FilePickerFileType ImageFiles = new("Images")
+    private static readonly FilePickerFileType ImageFiles = new("Images et PDF")
     {
-        Patterns = ["*.jpg", "*.jpeg", "*.png", "*.bmp", "*.gif", "*.tif", "*.tiff", "*.webp", "*.heic", "*.heif"],
+        Patterns = ["*.jpg", "*.jpeg", "*.png", "*.bmp", "*.gif", "*.tif", "*.tiff", "*.webp", "*.heic", "*.heif", "*.pdf"],
     };
 
     private static readonly FilePickerFileType PdfFile = new("PDF") { Patterns = ["*.pdf"] };
@@ -192,7 +192,7 @@ public partial class MainWindow : Window
     {
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Ajouter des images",
+            Title = "Ajouter des images ou des PDF",
             AllowMultiple = true,
             FileTypeFilter = [ImageFiles, FilePickerFileTypes.All],
         });
