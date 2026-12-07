@@ -1,0 +1,6 @@
+using Papyrus.Core.Imaging;
+
+namespace Papyrus.Core.Compression;
+
+/// <summary>One page to compress: a source image plus the user's rotation (0/90/180/270).</summary>
+public sealed record PageJob(SourceImage Source, int Rotation);

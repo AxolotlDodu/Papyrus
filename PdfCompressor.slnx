@@ -1,6 +1,0 @@
-<Solution>
-  <Folder Name="/src/">
-    <Project Path="src/PdfCompressor.Core/PdfCompressor.Core.csproj" />
-    <Project Path="src/PdfCompressor.App/PdfCompressor.App.csproj" />
-  </Folder>
-</Solution>

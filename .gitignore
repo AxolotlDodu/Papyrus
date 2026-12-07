@@ -1,5 +1,19 @@
+# Build output
 bin/
 obj/
-.vs/
-*.user
 publish/
+artifacts/
+
+# IDEs
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Six Labors licence key: keep out of the repo
+sixlabors.lic
+
+# OS
+Thumbs.db
+.DS_Store

@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Papyrus.Core/Papyrus.Core.csproj" />
+    <Project Path="src/Papyrus.App/Papyrus.App.csproj" />
+  </Folder>
+</Solution>
