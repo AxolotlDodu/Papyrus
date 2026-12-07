@@ -10,7 +10,10 @@
 #>
 param(
     # Overrides <Version> from Papyrus.App.csproj for this build.
-    [string]$Version
+    [string]$Version,
+
+    # Full path to ISCC.exe, if it is installed somewhere unusual.
+    [string]$IsccPath
 )
 
 $ErrorActionPreference = 'Stop'
@@ -20,19 +23,36 @@ $project    = Join-Path $root 'src\Papyrus.App\Papyrus.App.csproj'
 $publishDir = Join-Path $root 'publish\win-x64'
 $script     = Join-Path $PSScriptRoot 'Papyrus.iss'
 
-# --- Find ISCC.exe (standard install, per-user/winget install, or PATH) ---
+# --- Find ISCC.exe: Inno Setup 7 (64/32-bit) or 6, machine or per-user install, or PATH ---
 $iscc = @(
-    "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+    "$env:ProgramFiles\Inno Setup 7\ISCC.exe",
+    "${env:ProgramFiles(x86)}\Inno Setup 7\ISCC.exe",
+    "$env:LOCALAPPDATA\Programs\Inno Setup 7\ISCC.exe",
     "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
+    "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
     "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
-) | Where-Object { Test-Path $_ } | Select-Object -First 1
+) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
 
+if ($IsccPath) {
+    if (-not (Test-Path $IsccPath)) { throw "ISCC.exe not found at $IsccPath" }
+    $iscc = $IsccPath
+}
+
+if (-not $iscc) {
+    # Any "Inno Setup*" folder (covers future versions and custom folder names)
+    $iscc = @($env:ProgramFiles, ${env:ProgramFiles(x86)}, "$env:LOCALAPPDATA\Programs") |
+        Where-Object { $_ -and (Test-Path $_) } |
+        ForEach-Object { Get-ChildItem $_ -Directory -Filter 'Inno Setup*' -ErrorAction SilentlyContinue } |
+        Sort-Object Name -Descending |
+        ForEach-Object { Join-Path $_.FullName 'ISCC.exe' } |
+        Where-Object { Test-Path $_ } | Select-Object -First 1
+}
 if (-not $iscc) {
     $cmd = Get-Command ISCC.exe -ErrorAction SilentlyContinue
     if ($cmd) { $iscc = $cmd.Source }
 }
 if (-not $iscc) {
-    throw "ISCC.exe not found. Install Inno Setup 6: winget install JRSoftware.InnoSetup"
+    throw "ISCC.exe not found. Install Inno Setup 7: winget install --id JRSoftware.InnoSetup.7 -e"
 }
 
 # --- Publish ---
@@ -54,6 +74,7 @@ if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed (exit code $LASTEXITCODE
 
 # --- Installer ---
 Write-Host "==> Compiling installer..." -ForegroundColor Cyan
+Write-Host "    using $iscc"
 & $iscc $script
 if ($LASTEXITCODE -ne 0) { throw "ISCC failed (exit code $LASTEXITCODE)." }
 
