@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>PdfCompressor.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SixLabors.ImageSharp" Version="3.1.11" />
+    <!--PackageReference Include="SixLabors.ImageSharp" Version="3.2.1" /-->
+    <!-- PDFsharp 6.x: cross-platform "Core" build. JPEG streams are embedded as-is (DCTDecode), no re-encode. -->
+    <PackageReference Include="PDFsharp" Version="6.2.2" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+  </ItemGroup>
+
+  <!-- HEIC/HEIF: add the same packages as ImageToJpg.Core (HeyRed.ImageSharp.Heif + LibHeif.Native)
+       and plug its loader in via IImageLoader. See README. -->
+
+</Project>

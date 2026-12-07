@@ -1,0 +1,54 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PdfCompressor.App.App"
+             RequestedThemeVariant="Dark">
+
+  <Application.Resources>
+    <!-- Same navy palette as ImageToJpg -->
+    <SolidColorBrush x:Key="BackgroundBrush" Color="#14151F" />
+    <SolidColorBrush x:Key="PanelBrush" Color="#1C1E2B" />
+    <SolidColorBrush x:Key="PanelBorderBrush" Color="#2A2D3E" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#5B7FF0" />
+    <SolidColorBrush x:Key="TextBrush" Color="#E6E8F2" />
+    <SolidColorBrush x:Key="MutedTextBrush" Color="#8A8FA8" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#F0B45B" />
+    <SolidColorBrush x:Key="SuccessBrush" Color="#5BD08A" />
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+
+    <Style Selector="Window">
+      <Setter Property="Background" Value="{StaticResource BackgroundBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    </Style>
+
+    <Style Selector="Button.accent">
+      <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <Style Selector="Button.icon">
+      <Setter Property="Padding" Value="6,2" />
+      <Setter Property="MinWidth" Value="28" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+    </Style>
+
+    <Style Selector="TextBlock.label">
+      <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="0,0,6,0" />
+    </Style>
+
+    <Style Selector="Border.panel">
+      <Setter Property="Background" Value="{StaticResource PanelBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource PanelBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+  </Application.Styles>
+</Application>
